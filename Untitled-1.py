@@ -1,12 +1,4 @@
-a = 6
-b = 5
+line = ['19138', '->', 'b']
 
-myTuple = (a, b, [])
-print(myTuple)
-myTuple[2].append('seven')
-print(myTuple)
-print(a)
-a = 9
-
-print(myTuple)
-print(a)
+for i in line:
+    print(i.isdigit())

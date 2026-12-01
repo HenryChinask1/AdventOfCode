@@ -1,74 +1,59 @@
-#import numpy as np
-from collections import defaultdict
-
-input = open('Advent of Code Inputs/2015day7TEST.txt').read().split('\n')
-
-circuits = []
-
+input: list[str]= open('Advent of Code Inputs/2015day7TEST.txt').read().split('\n')
+puzzleInput: list[list[str]] = []
 for i in input:
-    circuits.append(i.split(' '))
+    puzzleInput.append(i.split(' '))
 
-def Sort(circuits):
-    l = len(circuits)
-    for i in range(0, l):
-        for j in range(0, l - i - 1):
-            if (circuits[j][-1] > circuits[j + 1][-1]):
-                tempo = circuits[j]
-                circuits[j] = circuits[j + 1]
-                circuits[j + 1] = tempo
-    
-    return circuits
+MASK: int = 0xFFFF
 
-# puzzleInput = circuits
-puzzleInput = Sort(circuits)
-circuits.sort(key=len)
+def build_ans_key(puzzle: list[list[str]]) -> dict:
+    ans: dict[str, list[str]] = {}
+    for line in puzzle:
+        ans[line[-1]] = line[0:len(line) - 2]
+    return ans
 
-ans = defaultdict()
-seen = set()
+def check_wire_a(wires):
+    if wires['a'] != -1:
+        print(f"Part One: {wires['a']}")
 
-def checkSeen(seen, parts):
-    
-    for i in range(len(parts)):
-        if parts[i] in seen:
-            parts[i] = ans[parts[i]]
-        return
+def dfs(ans_key, node, visited=None):
+    if visited == None:
+        visited = {i: -1 for i in ans_key}
+    check_wire_a(visited)
 
-def checkVals(parts, op):
-    if op == 'NOT':
-        return ['NOT', parts[1], parts[3]] # Both are letters.
-    
-    elif op == 'ASSIGN':
-        part1 = int(parts[0])
-        part2 = parts[2]
-        return [part1, part2]
+    for neighbor in ans_key.get(node):
+        if visited[neighbor] == -1:
 
-    else:
-        if parts[0].isdigit():
-            part1 = int(parts[0])
-        else:
-            part1 = parts[0]
+            dfs(ans_key, neighbor, visited)
+    return visited
 
-        if parts[2].isdigit():
-            part2 = int(parts[2])
-        else:
-            part2 = parts[2]
+ans: dict[str, list[str|int]] = build_ans_key(puzzleInput)
+for k, v in ans.items():
+    for idx, val in enumerate(v):
+        if str(val).isdigit():
+            ans[k][idx] = int(ans[k][idx])
 
-        if parts[4].isdigit():
-            part3 = int(parts[4])
-        else:
-            part3 = parts[4]
-        return [op, part1, part2, part3]
+# OK: ans is like these:
+# 123 -> x
+# 456 -> y
+# x AND y -> d
+# x OR y -> e
+# x LSHIFT 2 -> f
+# y RSHIFT 2 -> g
+# NOT x -> h
+# NOT y -> i
 
-for i in range(len(puzzleInput)):
-    if 'NOT' in puzzleInput[i]:
-        parts = checkVals(puzzleInput[i], 'NOT')
-        ans[parts[2]] = ~ans[parts[1]]
-        seen.add(ans[parts[2]])
-    elif 'AND' in puzzleInput[i]:
-        parts = checkVals(puzzleInput[i], 'AND')
-        
+# First item in dict, check the first item in the list,
+# if it's a number, leave it
+# if its and operand, leave it
+# if it's a letter, move to that letter of the dictionary and start checking the list
+# if it's a number, leave it
+# if it's an operand, leave it
+# if it's a letter, move to that letter of the dictionary and start checking
+# if it's the last item of the list and it's a number, process the list into one number
+# if the length of the list is one and it's a number, skip it
+# seen & processed: add this letter to a set and when the set has all of the 
 
-    print(ans)
 
-print(ans)
-print(f'Part One: {ans['a']}')
+dfs(ans, 'd', visited=None)
+
+print(f'Part One: {ans['d']}')
