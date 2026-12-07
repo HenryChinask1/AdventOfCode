@@ -1,0 +1,1 @@
+data = open('Advent of Code Inputs/2026day6TEST.txt').read().split('\n')

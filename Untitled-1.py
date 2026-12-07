@@ -1,4 +1,4 @@
-line = ['19138', '->', 'b']
+rows_to_check = [[] * 3]
 
-for i in line:
-    print(4 % 6)
+rows_to_check[1].append('hi')
+print(rows_to_check)
