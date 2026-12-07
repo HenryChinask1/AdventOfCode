@@ -1,7 +1,7 @@
-from collections import Counter
+from collections import defaultdict
 
 def partOne():
-    data = open('Advent of Code Inputs/2026day4TEST.txt').read().split('\n')
+    data = open('Advent of Code Inputs/2026day4.txt').read().split('\n')
     total_length = 0
 
     def check_if_fully_damaged(barcode):
@@ -11,26 +11,27 @@ def partOne():
                 return False
         return True
 
+    def confirm_sets(rows):
+        n = len(rows)
+        for i in range(len(rows)):
+            items = set()
+            for color in rows[i]:
+                items.add(color)
+            if len(items) > 2 or (len(items) == 2 and '?' not in items):
+                return False
+        return True
+
     def process_damaged_barcode(barcode):
         if (len(set(barcode)) == 1) or (len(set(barcode)) == 2 and ('?' in barcode)):
             return 1
         else:
-            # Sort the list, 0 / half length, 1 half length + 1, 
             for idx in range(1, len(barcode) + 1):
-                rows_to_check = []
-                    
-                #rows = [[barcode[0]], [barcode[half-length],], [barcode[1], barcode[half-length + 1]]]
-                rows = [barcode[x: len(barcode) // idx] for x in range(0, len(barcode), len(barcode) // idx)]
-                print(rows)
-                row_list = list()
-                for row in rows:
-                    row_list.append(row)
-                    if (len(set(row)) == 1) or (len(set(row)) == 2 and ('?' in row)):
-                        print(barcode, row_list, idx + 1)
-                        return idx + 1
-                    
-        print(barcode)
-        return len(barcode)
+                rows = {i: [] for i in range(idx)}
+                for i in range(len(barcode)):
+                    rows[i % idx].append(barcode[i])
+                if confirm_sets(rows):
+                    return idx
+            return len(barcode)
 
     def process_intact_barcode(barcode):
         for idx, instruction in enumerate(barcode):
@@ -44,7 +45,6 @@ def partOne():
             fully_damaged = check_if_fully_damaged(barcode)
             if fully_damaged:
                 total_length += 1
-                print(barcode, 'fully damaged', 1)
                 continue
             else:
                 total_length += process_damaged_barcode(barcode)
@@ -54,7 +54,34 @@ def partOne():
     print(f'Part One: {total_length}')
 
 def partTwo():
-    data = open('Advent of Code Inputs/2026day3.txt').read().split('\n')
+    data = open('Advent of Code Inputs/2026day4.txt').read().split('\n')
+    real_barcode = ''.join(data)
+    total_length = 0
+
+    def confirm_sets(rows):
+        n = len(rows)
+        for i in range(len(rows)):
+            items = set()
+            for color in rows[i]:
+                items.add(color)
+            if len(items) > 2 or (len(items) == 2 and '?' not in items):
+                return False
+        return True
+
+    def process_damaged_barcode(barcode):
+        if (len(set(barcode)) == 1) or (len(set(barcode)) == 2 and ('?' in barcode)):
+            return 1
+        else:
+            for idx in range(1, len(barcode) + 1):
+                rows = {i: [] for i in range(idx)}
+                for i in range(len(barcode)):
+                    rows[i % idx].append(barcode[i])
+                if confirm_sets(rows):
+                    return idx
+            return len(barcode)
+
+    total_length += process_damaged_barcode(real_barcode)
+    print(f'Part Two: {total_length}')
 
 
 partOne()
