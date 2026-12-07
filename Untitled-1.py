@@ -1,4 +1,11 @@
-rows_to_check = [[] * 3]
+start = 0
 
-rows_to_check[1].append('hi')
-print(rows_to_check)
+def check_length(curr_display, new_display):
+    if len(list(str(new_display))) > 4:
+        return curr_display
+    return new_display
+
+new_start = str(start) + '9'
+start = check_length(start, int(new_start))
+
+print(start)
