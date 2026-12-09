@@ -4,24 +4,26 @@ import re
 data = open('Advent of Code Inputs/2026day6TEST.txt').read().split('\n')
 
 lights = {}
+full_light_map = {}
+dirs = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+start = (0, 0)
 
 for light_detail in data:
     main_light = re.findall(r'\d+', light_detail)
-    lights[int(main_light[0])] = [int(i) for i in main_light[1:]]
+    light_key = int(main_light[0])
+    light_val = set(int(i) for i in main_light[1:])
+    lights[light_key] = light_val
 
+for key, val in lights.items():
+    full_light_map[key] = set(val)
 
-def bfs(lights, start):
-    visited = []
-    queue = deque([start])
+for key, val in lights.items():
+    for light in val:
+        try:
+            full_light_map[light].add(key)
+        except KeyError:
+            full_light_map[light] = {key}
 
-    while queue:
-        node = queue.popleft()
-
-        if node not in visited:
-            visited.append(node)
-            for neighbor in lights[node]:
-                if neighbor not in visited:
-                    queue.append(neighbor)
-
-tree = bfs(lights, start=7)
-print(tree)
+corners = [key for key in full_light_map if len(full_light_map[key]) == 2]
+    
+print(corners)

@@ -76,7 +76,7 @@ def partTwo():
         return start
 
     def check_length(curr_display, new_display):
-        if len(list(str(new_display))) > 4:
+        if new_display > 9999:
             return curr_display
         return new_display
 
